@@ -133,6 +133,8 @@ export function providerKeyEnv(provider: string): string | undefined {
       return read("ZAI_API_KEY");
     case "openrouter":
       return read("OPENROUTER_API_KEY");
+    case "nvidia":
+      return read("NVIDIA_API_KEY");
     case "custom":
       return read("CUSTOM_LLM_API_KEY");
     default:

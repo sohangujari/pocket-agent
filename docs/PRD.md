@@ -138,7 +138,7 @@ Mapping to code: read-only and internal write → `safe`; persistent self-change
 
 ### 7.8 Models
 
-- Providers: OpenAI, Anthropic, Gemini, Z.ai, OpenRouter, custom OpenAI-compatible.
+- Providers: OpenAI, Anthropic, Gemini, Z.ai, OpenRouter, NVIDIA NIM, custom OpenAI-compatible.
 - Per-role models (main/fast/summary/vision/review/embedding) with fallback chains.
 - Configured in the UI; saving a key activates the provider. Model IDs are never pinned in this document.
 - If every provider in a chain fails, the run ends `failed` with each provider's error in the trace. It does not retry forever.

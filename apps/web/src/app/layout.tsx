@@ -19,6 +19,7 @@ export const metadata: Metadata = {
   description: "A personal autonomous agent that lives on a server and works from anywhere.",
   applicationName: "Pocket Agent",
   manifest: "/manifest.webmanifest",
+  icons: { icon: "/icon.svg", apple: "/icon.svg" },
   appleWebApp: { capable: true, title: "Pocket Agent", statusBarStyle: "default" },
 };
 

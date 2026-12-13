@@ -39,6 +39,24 @@ Runs are durable. If the process dies mid-run, the row keeps its cursor and the 
 
 ## Quick start
 
+One command. You need [Docker](https://docs.docker.com/get-docker/) running.
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/sohangujari/pocket-agent/main/install.sh | bash
+```
+
+The installer clones the repo to `~/pocket-agent`, generates every secret, asks
+which model provider you use (OpenRouter, OpenAI, Claude, Gemini, Z.ai or NVIDIA
+NIM) and its key, then builds and starts the app. Open
+**http://localhost:3000**, enter the setup token it prints, set a password, and
+send your first task.
+
+Already cloned? Run `./install.sh` from the repo. Re-run it any time to update:
+it never replaces existing secrets. `./install.sh --yes` skips the questions,
+`--no-start` only writes `.env`.
+
+## Manual setup
+
 ### 1. Database
 
 Create a Supabase project, then copy **Project Settings → Database → Connection string (URI)**. Use the **direct** connection on port `5432` for a long-lived service (Render/Docker), or the pooled `6543` connection if you deploy serverless.
@@ -80,10 +98,11 @@ Open the URL, choose a password, then go to **Settings → Models** and add a pr
 ### Or with Docker
 
 ```bash
+cp .env.example .env   # fill AUTH_SECRET, MASTER_KEY, SETUP_TOKEN
 docker compose up --build
 ```
 
-That starts Postgres (with pgvector) and the app, runs migrations, and serves on port 3000. On first visit you set the dashboard password.
+That starts Postgres (with pgvector) and the app, runs migrations, and serves on port 3000. On first visit you set the dashboard password. `install.sh` does all of this for you.
 
 ### Or on Render
 

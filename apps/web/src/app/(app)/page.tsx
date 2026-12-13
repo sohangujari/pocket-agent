@@ -118,7 +118,7 @@ export default async function DashboardPage() {
                 Connect a model to wake the agent
               </p>
               <p className="mt-0.5 text-[0.78rem] text-[var(--ink-muted)]">
-                Add an OpenAI, Claude, Gemini, Z.ai or OpenRouter key in Settings → Models.
+                Add an OpenAI, Claude, Gemini, Z.ai, OpenRouter or NVIDIA NIM key in Settings → Models.
               </p>
             </div>
           </div>

@@ -4,6 +4,7 @@ export type ProviderId =
   | "gemini"
   | "zai"
   | "openrouter"
+  | "nvidia"
   | "custom";
 
 export type ModelRole =
@@ -89,6 +90,21 @@ export const PROVIDER_PRESETS: ProviderPreset[] = [
       "qwen/qwen3-235b-a22b",
     ],
     note: "One key, hundreds of models. Best default for fallback chains.",
+  },
+  {
+    id: "nvidia",
+    label: "NVIDIA NIM",
+    baseUrl: "https://integrate.api.nvidia.com/v1",
+    keyEnv: "NVIDIA_API_KEY",
+    docs: "https://build.nvidia.com/",
+    models: [
+      "meta/llama-3.3-70b-instruct",
+      "nvidia/llama-3.3-nemotron-super-49b-v1",
+      "deepseek-ai/deepseek-r1",
+      "qwen/qwen3-235b-a22b",
+      "moonshotai/kimi-k2-instruct",
+    ],
+    note: "Hosted NIM API from build.nvidia.com. For a self-hosted NIM container, use Custom with its /v1 URL.",
   },
   {
     id: "custom",

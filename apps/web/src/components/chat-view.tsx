@@ -528,9 +528,11 @@ export function ChatView({
         )}
 
         {streaming && !approval && (
-          <div className="flex items-center gap-2 pl-10 text-[0.75rem] text-[var(--ink-muted)]">
-            <LoaderCircle className="h-3.5 w-3.5 animate-spin" />
-            <span className="pulse-dot text-[var(--accent)]">working</span>
+          <div className="flex items-center gap-3 text-[0.75rem] text-[var(--ink-muted)]" role="status">
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[var(--r-md)] bg-[var(--ink)] text-[var(--surface)]">
+              <Mark animated className="h-5 w-5" />
+            </span>
+            <span className="text-[var(--ink-muted)]">Working…</span>
             <button onClick={stop} className="ml-2 text-[var(--ink-faint)] underline-offset-2 hover:underline">
               stop
             </button>

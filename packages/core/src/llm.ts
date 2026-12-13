@@ -1,7 +1,7 @@
 /**
  * A small OpenAI-compatible chat client.
  *
- * Every supported provider (OpenAI, Anthropic, Gemini, Z.ai, OpenRouter and any
+ * Every supported provider (OpenAI, Anthropic, Gemini, Z.ai, OpenRouter, NVIDIA NIM and any
  * custom /v1 endpoint) speaks this dialect, so one implementation covers all of
  * them. No SDK, no lock-in, predictable streaming and tool-call parsing.
  */

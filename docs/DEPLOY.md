@@ -189,7 +189,7 @@ Set `APP_URL=https://pocket.example.com`. Cookies are `Secure` when `NODE_ENV=pr
 ## 4. First-run checklist
 
 1. Open the site → **Set your dashboard password** (8+ characters, confirm field, strength meter).
-2. **Settings → Providers** → add a provider key (OpenRouter, OpenAI, Anthropic, Gemini, or Z.ai). Keys are encrypted with `MASTER_KEY`.
+2. **Settings → Providers** → add a provider key (OpenRouter, OpenAI, Anthropic, Gemini, Z.ai, or NVIDIA NIM). Keys are encrypted with `MASTER_KEY`.
 3. **Settings → Models** → set the main/fast/summary/vision/review roles. Defaults use OpenRouter; change them if you use another provider.
 4. **Settings → API keys** → create a `pa_...` key if you want the CLI. Copy it now; it is shown once.
 5. Send a test message. You should see a plan, tool calls, and streamed text.
@@ -292,7 +292,7 @@ Render URL and that the allowlist contains numeric IDs (not usernames).
 
 ### Providers
 
-`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `ZAI_API_KEY`, `OPENROUTER_API_KEY`. Env keys are a fallback; keys added in the UI are encrypted in the database and take precedence.
+`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `ZAI_API_KEY`, `OPENROUTER_API_KEY`, `NVIDIA_API_KEY`. Env keys are a fallback; keys added in the UI are encrypted in the database and take precedence.
 
 ---
 

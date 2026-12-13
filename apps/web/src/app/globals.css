@@ -478,6 +478,37 @@ body {
   }
 }
 
+/* Logo while the agent works: the buddy bobs out of the pocket and blinks. */
+.mark-anim .mark-head {
+  animation: markBob 1.3s ease-in-out infinite;
+}
+.mark-anim .mark-eye {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: markBlink 3.2s ease-in-out infinite;
+}
+
+@keyframes markBob {
+  0%,
+  100% {
+    transform: translateY(1.4px);
+  }
+  50% {
+    transform: translateY(-1.8px);
+  }
+}
+
+@keyframes markBlink {
+  0%,
+  88%,
+  100% {
+    transform: scaleY(1);
+  }
+  92% {
+    transform: scaleY(0.15);
+  }
+}
+
 @keyframes fadeUp {
   from {
     opacity: 0;
@@ -534,6 +565,7 @@ html.lite .hero {
   background: var(--surface);
   box-shadow: none;
 }
+html.lite .mark-anim *,
 html.lite .fade-in,
 html.lite .pulse-dot::after,
 html.lite .shimmer {
