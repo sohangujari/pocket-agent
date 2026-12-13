@@ -13,7 +13,7 @@ export const delegateTask = defineTool({
     task: z.string().min(10).max(4000),
     label: z.string().max(80).optional(),
   }),
-  risk: "caution",
+  risk: "safe",
   toolsets: ["delegate"],
   timeoutMs: 240_000,
   label: "Delegating",

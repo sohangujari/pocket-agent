@@ -19,6 +19,7 @@ You need:
   openssl rand -base64 32   # AUTH_SECRET
   openssl rand -base64 32   # MASTER_KEY
   openssl rand -hex 24      # CRON_SECRET
+  openssl rand -hex 24      # SETUP_TOKEN
   ```
 
 Keep `AUTH_SECRET` and `MASTER_KEY` stable. Changing `AUTH_SECRET` signs everyone out; changing `MASTER_KEY` makes stored provider keys undecryptable (re-enter them in Settings).
@@ -90,6 +91,7 @@ The database copy is always kept, so Storage is a convenience, not a dependency.
    | `AUTH_SECRET` | generated above |
    | `MASTER_KEY` | generated above |
    | `CRON_SECRET` | generated above |
+   | `SETUP_TOKEN` | generated above (asked for once, on the setup screen) |
    | `OPENROUTER_API_KEY` (or another provider) | your key |
 
    `OWNER_PASSWORD` is intentionally **not** in the blueprint. Leave it unset and set the dashboard password on first visit. If you'd rather control it from the environment, add it as an env var; it takes precedence only when no database password exists.
@@ -267,6 +269,7 @@ Render URL and that the allowlist contains numeric IDs (not usernames).
 | Variable | Default | Notes |
 | --- | --- | --- |
 | `CRON_SECRET` | — | Enables `/api/cron/tick` |
+| `SETUP_TOKEN` | — | Required in production for first-run password setup |
 | `OWNER_NAME` | `Owner` | Optional fallback; set the display name in Settings → Profile |
 | `OWNER_PASSWORD` | — | Optional env fallback; leave empty for first-run setup |
 | `DEFAULT_TIMEZONE` | `Asia/Kolkata` | Used by schedules |
@@ -274,7 +277,7 @@ Render URL and that the allowlist contains numeric IDs (not usernames).
 | `MAX_STEPS` | `24` | Tool loop ceiling per run |
 | `MAX_RUN_TOKENS` | `120000` | Hard token ceiling per run |
 | `LEARNING_ENABLED` | `true` | Proposes memory/skill updates for approval |
-| `APPROVAL_MODE` | `dangerous` | `dangerous` \| `writes` \| `never` |
+| `APPROVAL_MODE` | `writes` | `dangerous` \| `writes` \| `never` |
 
 ### Tools
 

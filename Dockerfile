@@ -12,13 +12,21 @@ WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV NODE_ENV=production
 
-# Install dependencies first so the layer is cached between code changes.
+# Install dependencies from the manifests only, so code changes reuse this layer.
 COPY package.json package-lock.json tsconfig.base.json ./
+COPY apps/web/package.json apps/web/
+COPY apps/cli/package.json apps/cli/
+COPY packages/core/package.json packages/core/
+COPY packages/db/package.json packages/db/
+COPY packages/shared/package.json packages/shared/
+COPY packages/tools/package.json packages/tools/
+# --include=dev: NODE_ENV=production would otherwise skip TypeScript, and
+# `next build` then tries to install it itself (slow, and it fails).
+RUN npm ci --include=dev --no-audit --no-fund
+
 COPY apps ./apps
 COPY packages ./packages
 COPY supabase ./supabase
-
-RUN npm ci --no-audit --no-fund
 
 RUN npm run build
 

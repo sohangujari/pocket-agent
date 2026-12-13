@@ -182,7 +182,7 @@ Point any OpenAI client at `https://your-app/api/v1` and it works. Requests run 
 | Orchestration | `delegate_task`, `todo_write`, `clarify` |
 | Media | `vision_analyze` |
 
-**Shell is off by default.** Set `EXEC_BACKEND=local` and `EXEC_ALLOWLIST=ls,cat,node` to enable it. Everything dangerous can be gated by approvals (`APPROVAL_MODE=dangerous`, `writes`, or `never`).
+**Shell is off by default.** Set `EXEC_BACKEND=local` and `EXEC_ALLOWLIST=ls,cat,node` to enable it. Everything dangerous can be gated by approvals (`APPROVAL_MODE=writes` by default; `dangerous` gates only the shell, `never` disables approvals).
 
 Memory is bounded: a pinned core block (~2.2k tokens for the agent, ~1.4k for you) plus full-text search over the rest. Nothing grows without limit.
 
@@ -228,7 +228,8 @@ packages/
 supabase/
   migrations/ SQL schema, indexes, RLS, keepalive helpers
 docs/
-  PRD.md      product spec and architecture decisions
+  PRD.md      product spec and requirements
+  PLAN.md     phased build plan and exit tests
   DEPLOY.md   step-by-step deployment
 ```
 

@@ -38,7 +38,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
               <ThemeControls />
               <Link
                 href="/chat"
-                className="btn btn-primary btn-sm hidden sm:inline-flex"
+                className="btn btn-primary btn-sm hidden sm:inline-flex lg:hidden"
               >
                 New task
               </Link>

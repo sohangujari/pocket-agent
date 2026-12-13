@@ -19,6 +19,7 @@ export function SetupForm({ next }: { next?: string }) {
   const router = useRouter();
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
+  const [token, setToken] = useState("");
   const [show, setShow] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -37,7 +38,7 @@ export function SetupForm({ next }: { next?: string }) {
       const res = await fetch("/api/auth/setup", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ password, confirm }),
+        body: JSON.stringify({ password, confirm, token: token.trim() || undefined }),
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok) {
@@ -61,8 +62,26 @@ export function SetupForm({ next }: { next?: string }) {
     <form onSubmit={submit} className="space-y-4">
       <div>
         <label
+          htmlFor="setup-token"
+          className="block text-[0.72rem] font-medium text-[var(--ink-faint)] mb-2"
+        >
+          Setup token
+        </label>
+        <input
+          id="setup-token"
+          type="password"
+          autoComplete="off"
+          value={token}
+          onChange={(e) => setToken(e.target.value)}
+          className="input h-11"
+          placeholder="SETUP_TOKEN from your server env"
+        />
+      </div>
+
+      <div>
+        <label
           htmlFor="new-password"
-          className="block text-[0.72rem] font-medium uppercase tracking-[0.12em] text-[var(--ink-faint)] mb-2"
+          className="block text-[0.72rem] font-medium text-[var(--ink-faint)] mb-2"
         >
           Password
         </label>
@@ -117,7 +136,7 @@ export function SetupForm({ next }: { next?: string }) {
       <div>
         <label
           htmlFor="confirm-password"
-          className="block text-[0.72rem] font-medium uppercase tracking-[0.12em] text-[var(--ink-faint)] mb-2"
+          className="block text-[0.72rem] font-medium text-[var(--ink-faint)] mb-2"
         >
           Confirm password
         </label>

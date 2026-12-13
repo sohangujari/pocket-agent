@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { auditLog, getDb } from "@pocket/db";
 import { ensureBootstrap } from "@/lib/bootstrap";
-import { needsSetup, setDashboardPassword, setSessionCookie } from "@/lib/auth";
+import { claimDashboardPassword, needsSetup, setSessionCookie, setupTokenProblem } from "@/lib/auth";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -12,6 +12,7 @@ export async function POST(request: NextRequest) {
   const body = (await request.json().catch(() => ({}))) as {
     password?: string;
     confirm?: string;
+    token?: string;
   };
 
   // First-run only: never allow this to overwrite an existing password.
@@ -20,6 +21,11 @@ export async function POST(request: NextRequest) {
       { error: "A dashboard password is already set." },
       { status: 409 },
     );
+  }
+
+  const tokenProblem = setupTokenProblem(body.token);
+  if (tokenProblem) {
+    return NextResponse.json({ error: tokenProblem }, { status: 403 });
   }
 
   const password = body.password ?? "";
@@ -43,7 +49,13 @@ export async function POST(request: NextRequest) {
 
   try {
     await ensureBootstrap();
-    await setDashboardPassword(password);
+    // Atomic: if two requests race past needsSetup(), only one insert wins.
+    if (!(await claimDashboardPassword(password))) {
+      return NextResponse.json(
+        { error: "A dashboard password is already set." },
+        { status: 409 },
+      );
+    }
 
     const db = getDb();
     await db.insert(auditLog).values({

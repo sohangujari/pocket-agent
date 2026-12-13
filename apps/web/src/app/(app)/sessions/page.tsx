@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { and, desc, eq, ilike, sql } from "drizzle-orm";
 import { getDb, sessions } from "@pocket/db";
-import { PageHeader, EmptyState, StatusChip } from "@/components/ui";
+import { PageHeader, EmptyState } from "@/components/ui";
 import { SessionActions } from "@/components/session-actions";
 import { timeAgo, num } from "@/lib/format";
 import { MessageSquare, Search } from "lucide-react";
@@ -56,15 +56,15 @@ export default async function SessionsPage({
 
       <div className="mb-4 grid grid-cols-3 gap-3">
         <div className="card-flat px-4 py-3">
-          <p className="text-[0.68rem] uppercase tracking-[0.12em] text-[var(--ink-muted)]">Total</p>
+          <p className="text-[0.75rem] text-[var(--ink-muted)] font-medium">Total</p>
           <p className="mt-1 text-[1.35rem] leading-none font-medium">{num(Number(c?.total ?? 0))}</p>
         </div>
         <div className="card-flat px-4 py-3">
-          <p className="text-[0.68rem] uppercase tracking-[0.12em] text-[var(--ink-muted)]">Telegram</p>
+          <p className="text-[0.75rem] text-[var(--ink-muted)] font-medium">Telegram</p>
           <p className="mt-1 text-[1.35rem] leading-none font-medium">{num(Number(c?.telegram ?? 0))}</p>
         </div>
         <div className="card-flat px-4 py-3">
-          <p className="text-[0.68rem] uppercase tracking-[0.12em] text-[var(--ink-muted)]">Scheduled</p>
+          <p className="text-[0.75rem] text-[var(--ink-muted)] font-medium">Scheduled</p>
           <p className="mt-1 text-[1.35rem] leading-none font-medium">{num(Number(c?.scheduled ?? 0))}</p>
         </div>
       </div>

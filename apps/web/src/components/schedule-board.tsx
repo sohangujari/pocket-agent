@@ -212,7 +212,7 @@ export function ScheduleBoard({
             <div className="grid gap-3 sm:grid-cols-2">
               {mode === "once" ? (
                 <div>
-                  <label className="mb-1.5 block text-[0.68rem] uppercase tracking-[0.12em] text-[var(--ink-faint)]">
+                  <label className="mb-1.5 block text-[0.75rem] text-[var(--ink-faint)] font-medium">
                     When
                   </label>
                   <input
@@ -227,7 +227,7 @@ export function ScheduleBoard({
                 </div>
               ) : (
                 <div>
-                  <label className="mb-1.5 block text-[0.68rem] uppercase tracking-[0.12em] text-[var(--ink-faint)]">
+                  <label className="mb-1.5 block text-[0.75rem] text-[var(--ink-faint)] font-medium">
                     Cron
                   </label>
                   <input
@@ -250,7 +250,7 @@ export function ScheduleBoard({
                 </div>
               )}
               <div>
-                <label className="mb-1.5 block text-[0.68rem] uppercase tracking-[0.12em] text-[var(--ink-faint)]">
+                <label className="mb-1.5 block text-[0.75rem] text-[var(--ink-faint)] font-medium">
                   Timezone
                 </label>
                 <input
@@ -258,7 +258,7 @@ export function ScheduleBoard({
                   onChange={(e) => setForm({ ...form, timezone: e.target.value })}
                   className="input"
                 />
-                <label className="mb-1.5 mt-3 block text-[0.68rem] uppercase tracking-[0.12em] text-[var(--ink-faint)]">
+                <label className="mb-1.5 mt-3 block text-[0.75rem] text-[var(--ink-faint)] font-medium">
                   Delivery
                 </label>
                 <select

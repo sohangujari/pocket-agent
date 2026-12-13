@@ -2,7 +2,7 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { SignJWT, jwtVerify } from "jose";
-import { getSetting, setSetting } from "@pocket/core";
+import { getSetting, insertSettingIfAbsent, setSetting } from "@pocket/core";
 import { serverEnv } from "@pocket/shared/env";
 import { hashPassword, verifyPasswordHash } from "@pocket/shared/crypto";
 
@@ -64,6 +64,25 @@ export async function verifyPassword(input: string): Promise<boolean> {
 /** Only used by first-run setup and the change-password route. */
 export async function setDashboardPassword(password: string): Promise<void> {
   await setSetting(PASSWORD_SETTING_KEY, hashPassword(password));
+}
+
+/** First-run only: atomically claims ownership. False if a password already exists. */
+export async function claimDashboardPassword(password: string): Promise<boolean> {
+  return insertSettingIfAbsent(PASSWORD_SETTING_KEY, hashPassword(password));
+}
+
+/**
+ * SETUP_TOKEN gates first-run setup so a stranger who finds the URL first can't
+ * claim the agent. Required in production; optional locally.
+ */
+export function setupTokenProblem(given: string | undefined): string | null {
+  const expected = serverEnv.setupToken;
+  if (!expected) {
+    return process.env.NODE_ENV === "production"
+      ? "SETUP_TOKEN is not set on the server. Add it to the environment, redeploy, then try again."
+      : null;
+  }
+  return given && constantTimeEquals(given, expected) ? null : "The setup token is wrong.";
 }
 
 export async function createSessionToken(): Promise<string> {

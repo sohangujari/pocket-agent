@@ -10,9 +10,11 @@ import {
   CircleStop,
   LoaderCircle,
   ShieldAlert,
-  Sparkles,
   Wrench,
   X,
+  Search,
+  CalendarClock,
+  Brain,
 } from "lucide-react";
 import { Mark } from "./mark";
 import { useToasts } from "./toast-center";
@@ -45,17 +47,17 @@ const SUGGESTIONS = [
   {
     title: "Research and compare",
     prompt: "Research 3 competitors in the AI agent space and save a comparison table as an artifact.",
-    tone: "var(--butter)",
+    icon: Search,
   },
   {
     title: "Make it recurring",
     prompt: "Every weekday at 9am, summarise the latest AI news and send it to me on Telegram.",
-    tone: "var(--mint)",
+    icon: CalendarClock,
   },
   {
     title: "Remember my setup",
     prompt: "Remember that I deploy on Render with Supabase, and that I prefer pnpm over npm.",
-    tone: "var(--lavender)",
+    icon: Brain,
   },
 ];
 
@@ -69,11 +71,9 @@ export function ChatView({
   initialApproval = null,
 }: Props) {
   const router = useRouter();
-  const [sessionId, setSessionId] = useState<string | undefined>(initialSessionId);
   const [messages, setMessages] = useState<UIMessage[]>(initialMessages);
-  const [title, setTitle] = useState(initialTitle ?? "New session");
+  const [title] = useState(initialTitle ?? "New session");
   const [input, setInput] = useState("");
-  const [runId, setRunId] = useState<string | undefined>(initialRunId);
   const [streaming, setStreaming] = useState(Boolean(initialRunId));
   const [status, setStatus] = useState<string | null>(initialRunId ? "running" : null);
   const [todos, setTodos] = useState<Todo[]>([]);
@@ -370,13 +370,11 @@ export function ChatView({
 
       if (!sessionRef.current) {
         sessionRef.current = json.sessionId;
-        setSessionId(json.sessionId);
         window.history.replaceState(null, "", `/chat/${json.sessionId}`);
         router.refresh();
       }
 
       runRef.current = json.runId;
-      setRunId(json.runId);
       cursorRef.current = 0;
       openStream(json.runId, 0);
     } catch {
@@ -425,10 +423,10 @@ export function ChatView({
     <div className="flex min-h-[calc(100dvh-10rem)] flex-col">
       <div className="mb-4 flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-[0.66rem] uppercase tracking-[0.18em] text-[var(--ink-faint)]">
+          <p className="text-[0.75rem] text-[var(--ink-faint)] font-medium">
             {initialSessionId ? "Session" : "New task"}
           </p>
-          <h1 className="display mt-1 truncate text-[1.6rem] sm:text-[1.9rem]">{title}</h1>
+          <h1 className="display mt-0.5 truncate text-[1.25rem] sm:text-[1.4rem]">{title}</h1>
         </div>
         <div className="flex shrink-0 items-center gap-2">
           {tokens > 0 && <span className="chip hidden sm:inline-flex">{num(tokens)} tokens</span>}
@@ -440,13 +438,13 @@ export function ChatView({
       </div>
 
       {disconnected && (
-        <div className="mb-3 rounded-[12px] border border-[var(--hairline)] bg-[var(--butter)] px-3 py-2 text-[0.75rem] text-[var(--butter-ink)]">
+        <div className="mb-3 rounded-[var(--r-md)] border border-[var(--hairline)] bg-[var(--butter)] px-3 py-2 text-[0.75rem] text-[var(--butter-ink)]">
           Reconnecting to the run… the agent keeps working on the server.
         </div>
       )}
 
       {notice && (
-        <div className="mb-3 flex items-start justify-between gap-3 rounded-[12px] border border-[var(--hairline)] bg-[var(--surface-2)] px-3 py-2 text-[0.75rem] text-[var(--ink-muted)]">
+        <div className="mb-3 flex items-start justify-between gap-3 rounded-[var(--r-md)] border border-[var(--hairline)] bg-[var(--surface-2)] px-3 py-2 text-[0.75rem] text-[var(--ink-muted)]">
           <span className="min-w-0 break-words">{notice}</span>
           <button onClick={() => setNotice(null)} className="shrink-0 text-[var(--ink-faint)]">
             <X className="h-3.5 w-3.5" />
@@ -457,7 +455,7 @@ export function ChatView({
       {todos.length > 0 && (
         <div className="card mb-4 p-4">
           <div className="flex items-center justify-between">
-            <p className="text-[0.7rem] uppercase tracking-[0.14em] text-[var(--ink-muted)]">Plan</p>
+            <p className="text-[0.7rem] text-[var(--ink-muted)] font-medium">Plan</p>
             <span className="chip">
               {todos.filter((t) => t.status === "done").length}/{todos.length}
             </span>
@@ -497,29 +495,28 @@ export function ChatView({
 
       <div className="flex-1 space-y-6">
         {empty && !streaming ? (
-          <div className="pt-6 sm:pt-10">
-            <p className="text-[0.68rem] uppercase tracking-[0.18em] text-[var(--ink-faint)]">
-              Pocket Agent
-            </p>
-            <h2 className="display mt-3 max-w-[18ch] text-[clamp(2.2rem,5vw,3.4rem)]">
+          <div className="mx-auto max-w-[760px] pt-8 text-center sm:pt-16">
+            <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-[var(--r-lg)] bg-[var(--ink)] text-[var(--surface)]">
+              <Mark className="h-5 w-5" />
+            </span>
+            <h2 className="display mt-5 text-[1.6rem] sm:text-[2rem]">
               What should I take care of?
             </h2>
-            <p className="mt-3 max-w-[52ch] text-[0.9rem] leading-relaxed text-[var(--ink-muted)]">
+            <p className="mx-auto mt-2 max-w-[52ch] text-[0.9rem] leading-relaxed text-[var(--ink-muted)]">
               I can search, read, write files, run commands (with your approval), remember
               things, and turn good work into reusable skills.
             </p>
 
-            <div className="mt-8 grid gap-3 sm:grid-cols-3">
+            <div className="mt-8 grid gap-3 text-left sm:grid-cols-3">
               {SUGGESTIONS.map((s) => (
                 <button
                   key={s.title}
                   onClick={() => void send(s.prompt)}
-                  className="group rounded-[var(--r-lg)] border border-[var(--hairline)] p-4 text-left transition-transform hover:-translate-y-0.5"
-                  style={{ background: s.tone }}
+                  className="card group p-4 text-left transition-colors hover:border-[var(--hairline-strong)] hover:bg-[var(--surface-2)]"
                 >
-                  <Sparkles className="h-4 w-4 opacity-60" />
+                  <s.icon className="h-4 w-4 text-[var(--accent)]" />
                   <p className="mt-3 text-[0.85rem] font-medium">{s.title}</p>
-                  <p className="mt-1 line-clamp-3 text-[0.74rem] leading-relaxed opacity-75">
+                  <p className="mt-1 line-clamp-3 text-[0.75rem] leading-relaxed text-[var(--ink-muted)]">
                     {s.prompt}
                   </p>
                 </button>
@@ -579,7 +576,7 @@ export function ChatView({
 
         {clarify && (
           <div className="card border-[var(--hairline)] bg-[var(--lavender)] p-4 sm:p-5">
-            <p className="text-[0.7rem] uppercase tracking-[0.14em] text-[var(--lavender-ink)]/70">
+            <p className="text-[0.7rem] text-[var(--lavender-ink)]/70 font-medium">
               The agent needs one detail
             </p>
             <p className="mt-2 text-[0.9rem] font-medium text-[var(--lavender-ink)]">
@@ -602,7 +599,7 @@ export function ChatView({
         )}
 
         {error && (
-          <div className="rounded-[12px] border border-[var(--danger)]/30 bg-[var(--danger-soft)] px-4 py-3 text-[0.8rem] text-[var(--danger)]">
+          <div className="rounded-[var(--r-md)] border border-[var(--danger)]/30 bg-[var(--danger-soft)] px-4 py-3 text-[0.8rem] text-[var(--danger)]">
             {error}
           </div>
         )}
@@ -617,7 +614,7 @@ export function ChatView({
               e.preventDefault();
               void send();
             }}
-            className="card flex items-end gap-2 p-2"
+            className="card flex items-end gap-2 p-2 shadow-[var(--shadow-lift)] focus-within:border-[var(--hairline-strong)]"
           >
             <textarea
               ref={textareaRef}
@@ -646,7 +643,7 @@ export function ChatView({
               <button
                 type="submit"
                 disabled={input.trim().length === 0}
-                className="btn btn-primary h-9 w-9 shrink-0 rounded-full p-0"
+                className="btn btn-primary h-9 w-9 shrink-0 rounded-[var(--r-md)] p-0"
                 aria-label="Send"
               >
                 <ArrowUp className="h-4 w-4" />
@@ -667,7 +664,7 @@ function MessageRow({ message }: { message: UIMessage }) {
   if (message.role === "user") {
     return (
       <div className="flex justify-end">
-        <div className="max-w-[88%] whitespace-pre-wrap rounded-[18px] rounded-br-[6px] bg-[var(--surface-3)] px-4 py-2.5 text-[0.88rem] leading-relaxed sm:max-w-[75%]">
+        <div className="max-w-[88%] whitespace-pre-wrap rounded-[var(--r-lg)] bg-[var(--surface-3)] px-4 py-2.5 text-[0.88rem] leading-relaxed sm:max-w-[75%]">
           {message.content}
         </div>
       </div>
@@ -678,7 +675,7 @@ function MessageRow({ message }: { message: UIMessage }) {
 
   return (
     <div className="fade-in flex gap-3">
-      <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--ink)] text-[var(--surface)]">
+      <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-[var(--r-md)] bg-[var(--ink)] text-[var(--surface)]">
         <Mark className="h-4 w-4" />
       </div>
       <div className="min-w-0 flex-1 pt-0.5">
@@ -698,7 +695,7 @@ function MessageRow({ message }: { message: UIMessage }) {
 function ToolRow({ tool }: { tool: UITool }) {
   const pending = tool.result === undefined;
   return (
-    <details className="group rounded-[12px] border border-[var(--hairline)] bg-[var(--surface-2)]">
+    <details className="group rounded-[var(--r-md)] border border-[var(--hairline)] bg-[var(--surface-2)]">
       <summary className="flex cursor-pointer list-none items-center gap-2 px-3 py-2 text-[0.75rem]">
         <Wrench className="h-3.5 w-3.5 text-[var(--ink-faint)]" />
         <span className="font-medium">{tool.name}</span>
@@ -721,14 +718,14 @@ function ToolRow({ tool }: { tool: UITool }) {
       </summary>
       <div className="space-y-2 border-t border-[var(--hairline)] px-3 py-2">
         <div>
-          <p className="text-[0.62rem] uppercase tracking-[0.12em] text-[var(--ink-faint)]">Input</p>
+          <p className="text-[0.75rem] text-[var(--ink-faint)] font-medium">Input</p>
           <pre className="mt-1 max-h-40 overflow-auto whitespace-pre-wrap font-mono text-[0.68rem] leading-relaxed text-[var(--ink-muted)]">
             {JSON.stringify(tool.args, null, 2)}
           </pre>
         </div>
         {tool.result !== undefined && (
           <div>
-            <p className="text-[0.62rem] uppercase tracking-[0.12em] text-[var(--ink-faint)]">Output</p>
+            <p className="text-[0.75rem] text-[var(--ink-faint)] font-medium">Output</p>
             <pre className="mt-1 max-h-60 overflow-auto whitespace-pre-wrap font-mono text-[0.68rem] leading-relaxed text-[var(--ink-muted)]">
               {tool.result}
             </pre>

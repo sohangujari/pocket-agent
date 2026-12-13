@@ -17,7 +17,8 @@ function inline(text: string, keyBase: string): Inline[] {
       return <em key={key}>{part.slice(1, -1)}</em>;
     }
     const link = /^\[([^\]]+)\]\(([^)]+)\)$/.exec(part);
-    if (link) {
+    // Model output is untrusted: only plain web and mail links become anchors.
+    if (link && /^(https?:|mailto:)/i.test(link[2].trim())) {
       return (
         <a key={key} href={link[2]} target="_blank" rel="noreferrer noopener">
           {link[1]}
@@ -33,12 +34,42 @@ function renderProse(text: string, keyBase: string): React.ReactNode[] {
   const out: React.ReactNode[] = [];
   let paragraph: string[] = [];
   let list: { ordered: boolean; items: string[] } | null = null;
+  let table: string[] = [];
 
   const flushParagraph = () => {
     if (paragraph.length > 0) {
       out.push(<p key={`${keyBase}-p-${out.length}`}>{inline(paragraph.join(" "), `${keyBase}-p${out.length}`)}</p>);
       paragraph = [];
     }
+  };
+
+  const cells = (row: string) =>
+    row.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map((c) => c.trim());
+
+  const flushTable = () => {
+    if (table.length === 0) return;
+    const rows = table.map(cells);
+    const hasHeader = rows.length > 1 && rows[1].every((c) => /^:?-{2,}:?$/.test(c));
+    const head = hasHeader ? rows[0] : null;
+    const body = hasHeader ? rows.slice(2) : rows;
+    const k = `${keyBase}-t-${out.length}`;
+    out.push(
+      <div key={k} className="md-table">
+        <table>
+          {head && (
+            <thead>
+              <tr>{head.map((c, i) => <th key={i}>{inline(c, `${k}-h${i}`)}</th>)}</tr>
+            </thead>
+          )}
+          <tbody>
+            {body.map((r, ri) => (
+              <tr key={ri}>{r.map((c, ci) => <td key={ci}>{inline(c, `${k}-${ri}-${ci}`)}</td>)}</tr>
+            ))}
+          </tbody>
+        </table>
+      </div>,
+    );
+    table = [];
   };
 
   const flushList = () => {
@@ -58,6 +89,13 @@ function renderProse(text: string, keyBase: string): React.ReactNode[] {
 
   for (const raw of lines) {
     const line = raw.replace(/\s+$/, "");
+    if (line.trim().startsWith("|")) {
+      flushParagraph();
+      flushList();
+      table.push(line);
+      continue;
+    }
+    flushTable();
     if (line.trim() === "") {
       flushParagraph();
       flushList();
@@ -121,6 +159,7 @@ function renderProse(text: string, keyBase: string): React.ReactNode[] {
 
   flushParagraph();
   flushList();
+  flushTable();
   return out;
 }
 

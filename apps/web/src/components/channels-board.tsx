@@ -164,7 +164,7 @@ export function ChannelsBoard({ channels }: { channels: ChannelDescriptions }) {
 
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
           <div>
-            <label className="mb-1.5 block text-[0.68rem] uppercase tracking-[0.12em] text-[var(--ink-faint)]">
+            <label className="mb-1.5 block text-[0.75rem] text-[var(--ink-faint)] font-medium">
               Bot token
             </label>
             <input
@@ -181,7 +181,7 @@ export function ChannelsBoard({ channels }: { channels: ChannelDescriptions }) {
             />
           </div>
           <div>
-            <label className="mb-1.5 block text-[0.68rem] uppercase tracking-[0.12em] text-[var(--ink-faint)]">
+            <label className="mb-1.5 block text-[0.75rem] text-[var(--ink-faint)] font-medium">
               Webhook secret
             </label>
             <div className="flex gap-2">
@@ -203,7 +203,7 @@ export function ChannelsBoard({ channels }: { channels: ChannelDescriptions }) {
             </div>
           </div>
           <div>
-            <label className="mb-1.5 block text-[0.68rem] uppercase tracking-[0.12em] text-[var(--ink-faint)]">
+            <label className="mb-1.5 block text-[0.75rem] text-[var(--ink-faint)] font-medium">
               Allowed user IDs
             </label>
             <input
@@ -214,7 +214,7 @@ export function ChannelsBoard({ channels }: { channels: ChannelDescriptions }) {
             />
           </div>
           <div>
-            <label className="mb-1.5 block text-[0.68rem] uppercase tracking-[0.12em] text-[var(--ink-faint)]">
+            <label className="mb-1.5 block text-[0.75rem] text-[var(--ink-faint)] font-medium">
               Send test to
             </label>
             <input
@@ -294,7 +294,7 @@ export function ChannelsBoard({ channels }: { channels: ChannelDescriptions }) {
 
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
           <div>
-            <label className="mb-1.5 block text-[0.68rem] uppercase tracking-[0.12em] text-[var(--ink-faint)]">
+            <label className="mb-1.5 block text-[0.75rem] text-[var(--ink-faint)] font-medium">
               Bot token
             </label>
             <input
@@ -311,7 +311,7 @@ export function ChannelsBoard({ channels }: { channels: ChannelDescriptions }) {
             />
           </div>
           <div>
-            <label className="mb-1.5 block text-[0.68rem] uppercase tracking-[0.12em] text-[var(--ink-faint)]">
+            <label className="mb-1.5 block text-[0.75rem] text-[var(--ink-faint)] font-medium">
               Application ID
             </label>
             <input
@@ -322,7 +322,7 @@ export function ChannelsBoard({ channels }: { channels: ChannelDescriptions }) {
             />
           </div>
           <div>
-            <label className="mb-1.5 block text-[0.68rem] uppercase tracking-[0.12em] text-[var(--ink-faint)]">
+            <label className="mb-1.5 block text-[0.75rem] text-[var(--ink-faint)] font-medium">
               Public key
             </label>
             <input
@@ -335,7 +335,7 @@ export function ChannelsBoard({ channels }: { channels: ChannelDescriptions }) {
             />
           </div>
           <div>
-            <label className="mb-1.5 block text-[0.68rem] uppercase tracking-[0.12em] text-[var(--ink-faint)]">
+            <label className="mb-1.5 block text-[0.75rem] text-[var(--ink-faint)] font-medium">
               Allowed user IDs
             </label>
             <input
@@ -346,7 +346,7 @@ export function ChannelsBoard({ channels }: { channels: ChannelDescriptions }) {
             />
           </div>
           <div>
-            <label className="mb-1.5 block text-[0.68rem] uppercase tracking-[0.12em] text-[var(--ink-faint)]">
+            <label className="mb-1.5 block text-[0.75rem] text-[var(--ink-faint)] font-medium">
               Test channel ID
             </label>
             <input

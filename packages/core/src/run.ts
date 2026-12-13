@@ -14,7 +14,7 @@ import { buildContext } from "./context.js";
 import { LLMError, streamChat, type ToolCall } from "./llm.js";
 import { NoModelConfiguredError, resolveModels } from "./models.js";
 import { reflectRun } from "./reflect.js";
-import type { ToolContext, ToolDefinition, ToolRegistry } from "./tools.js";
+import type { ToolContext, ToolRegistry } from "./tools.js";
 
 function needsApproval(risk: string): boolean {
   const mode = serverEnv.approvalMode;
@@ -143,7 +143,8 @@ async function executePendingCalls(deps: ExecuteDeps): Promise<boolean> {
       continue;
     }
 
-    if (needsApproval(tool.risk)) {
+    const risk = tool.riskOf?.(parsed.data) ?? tool.risk;
+    if (needsApproval(risk)) {
       const [existing] = await db
         .select()
         .from(approvals)
@@ -157,7 +158,7 @@ async function executePendingCalls(deps: ExecuteDeps): Promise<boolean> {
             runId: deps.runId,
             toolCallId: call.id,
             toolName: tool.name,
-            risk: tool.risk,
+            risk,
             input: args as any,
           })
           .returning({ id: approvals.id });
@@ -172,7 +173,7 @@ async function executePendingCalls(deps: ExecuteDeps): Promise<boolean> {
           toolCallId: call.id,
           name: tool.name,
           args,
-          risk: tool.risk,
+          risk,
         });
         return true;
       }
@@ -196,7 +197,7 @@ async function executePendingCalls(deps: ExecuteDeps): Promise<boolean> {
       name: tool.name,
       label: tool.label ?? tool.name,
       args,
-      risk: tool.risk,
+      risk,
     });
 
     const started = Date.now();

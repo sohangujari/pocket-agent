@@ -155,7 +155,7 @@ export function SkillBoard({ skills }: { skills: SkillItem[] }) {
 
       <div>
         <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-[0.82rem] font-semibold uppercase tracking-[0.12em] text-[var(--ink-muted)]">
+          <h2 className="text-[0.82rem] font-semibold text-[var(--ink-muted)]">
             Proposed by the agent
           </h2>
           <span className="chip chip-butter">{pending.length}</span>
@@ -219,7 +219,7 @@ export function SkillBoard({ skills }: { skills: SkillItem[] }) {
 
       <div>
         <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-[0.82rem] font-semibold uppercase tracking-[0.12em] text-[var(--ink-muted)]">
+          <h2 className="text-[0.82rem] font-semibold text-[var(--ink-muted)]">
             Active skills
           </h2>
           <span className="chip chip-mint">{active.length}</span>

@@ -1,3 +1,5 @@
+import { lookup } from "node:dns/promises";
+import { BlockList, isIP } from "node:net";
 import { z } from "zod";
 import type { ToolDefinition } from "@pocket/core";
 
@@ -19,22 +21,35 @@ export function defineTool<I>(
   return { ...tool, parameters: params(tool.schema) };
 }
 
-const BLOCKED_HOSTS: RegExp[] = [
-  /^localhost$/i,
-  /^127\./,
-  /^0\./,
-  /^10\./,
-  /^192\.168\./,
-  /^169\.254\./,
-  /^172\.(1[6-9]|2\d|3[01])\./,
-  /^\[?::1\]?$/,
-  /^\[?fc00:/i,
-  /^\[?fe80:/i,
-  /\.local$/i,
-  /\.internal$/i,
-];
+const PRIVATE = new BlockList();
+for (const [net, bits] of [
+  ["0.0.0.0", 8], ["10.0.0.0", 8], ["100.64.0.0", 10], ["127.0.0.0", 8],
+  ["169.254.0.0", 16], ["172.16.0.0", 12], ["192.0.0.0", 24], ["192.168.0.0", 16],
+  ["198.18.0.0", 15], ["224.0.0.0", 4], ["240.0.0.0", 4],
+] as const) PRIVATE.addSubnet(net, bits, "ipv4");
+for (const [net, bits] of [
+  ["::", 128], ["::1", 128], ["fc00::", 7], ["fe80::", 10], ["ff00::", 8],
+] as const) PRIVATE.addSubnet(net, bits, "ipv6");
 
-export function assertPublicUrl(input: string): URL {
+/** True for loopback, private, link-local, CGNAT, multicast and reserved addresses. */
+export function isPrivateAddress(ip: string): boolean {
+  const v4 = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/i.exec(ip)?.[1]; // IPv4-mapped IPv6
+  if (v4) return PRIVATE.check(v4, "ipv4");
+  if (/^::ffff:[0-9a-f]{1,4}:[0-9a-f]{1,4}$/i.test(ip)) {
+    const [hi, lo] = ip.slice(7).split(":").map((h) => parseInt(h, 16));
+    return PRIVATE.check(`${hi >> 8}.${hi & 255}.${lo >> 8}.${lo & 255}`, "ipv4");
+  }
+  const family = isIP(ip);
+  if (family === 0) return true;
+  return PRIVATE.check(ip, family === 4 ? "ipv4" : "ipv6");
+}
+
+/**
+ * Parse the URL, resolve its host and reject it if any address is private.
+ * ponytail: resolve-then-fetch leaves a DNS-rebinding window; pin the IP with an
+ * undici dispatcher `connect.lookup` if this agent ever runs next to sensitive services.
+ */
+export async function assertPublicUrl(input: string | URL): Promise<URL> {
   let url: URL;
   try {
     url = new URL(input);
@@ -44,16 +59,48 @@ export function assertPublicUrl(input: string): URL {
   if (url.protocol !== "http:" && url.protocol !== "https:") {
     throw new Error("Only http and https URLs are allowed.");
   }
-  const host = url.hostname.toLowerCase();
-  if (BLOCKED_HOSTS.some((r) => r.test(host))) {
+  const host = url.hostname.replace(/^\[|\]$/g, "").toLowerCase();
+  let addresses: string[];
+  try {
+    addresses = isIP(host) ? [host] : (await lookup(host, { all: true })).map((a) => a.address);
+  } catch {
+    throw new Error(`Could not resolve host: ${host}`);
+  }
+  if (addresses.length === 0 || addresses.some(isPrivateAddress)) {
     throw new Error(`Blocked host: ${host} (private or loopback address).`);
   }
   return url;
 }
 
+/**
+ * fetch() that re-checks every redirect hop, so a public URL can't bounce the
+ * request to 169.254.169.254 or localhost. `check` runs on each hop too.
+ */
+export async function safeFetch(
+  input: string,
+  init: RequestInit = {},
+  check: (url: URL) => void = () => {},
+  maxRedirects = 5,
+): Promise<Response> {
+  let url = await assertPublicUrl(input);
+  for (let hop = 0; ; hop++) {
+    check(url);
+    const res = await fetch(url, { ...init, redirect: "manual" });
+    const location = res.headers.get("location");
+    if (res.status < 300 || res.status >= 400 || !location) return res;
+    if (hop >= maxRedirects) throw new Error(`Too many redirects (>${maxRedirects}).`);
+    await res.body?.cancel();
+    url = await assertPublicUrl(new URL(location, url));
+    // Per fetch semantics, 303 (and 301/302 after POST) become a bodiless GET.
+    if (res.status === 303 || ((res.status === 301 || res.status === 302) && init.method && init.method !== "GET")) {
+      init = { ...init, method: "GET", body: undefined };
+    }
+  }
+}
+
 export function htmlToText(html: string): { title: string; text: string } {
   const title = /<title[^>]*>([\s\S]*?)<\/title>/i.exec(html)?.[1]?.trim() ?? "";
-  let text = html
+  const text = html
     .replace(/<script[\s\S]*?<\/script>/gi, " ")
     .replace(/<style[\s\S]*?<\/style>/gi, " ")
     .replace(/<noscript[\s\S]*?<\/noscript>/gi, " ")

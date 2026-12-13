@@ -30,7 +30,7 @@ export const memoryAdd = defineTool({
     pin: z.boolean().default(true),
     reason: z.string().max(300).optional(),
   }),
-  risk: "safe",
+  risk: "caution",
   toolsets: ["memory"],
   label: "Remembering",
   async run(input, ctx) {
@@ -124,7 +124,7 @@ export const memoryUpdate = defineTool({
     content: z.string().min(3).max(500),
     reason: z.string().max(300).optional(),
   }),
-  risk: "safe",
+  risk: "caution",
   toolsets: ["memory"],
   label: "Updating memory",
   async run(input) {
@@ -162,7 +162,7 @@ export const memoryRemove = defineTool({
     id: z.string().uuid(),
     reason: z.string().max(300).optional(),
   }),
-  risk: "safe",
+  risk: "caution",
   toolsets: ["memory"],
   label: "Forgetting",
   async run(input) {

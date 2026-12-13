@@ -19,37 +19,27 @@ export default async function LoginPage({
 
   return (
     <div className="min-h-screen grid lg:grid-cols-[1.05fr_0.95fr]">
-      <div className="relative hidden lg:flex flex-col justify-between p-12 overflow-hidden">
-        <div className="absolute inset-0 hero" />
+      <div className="relative hidden lg:flex flex-col justify-between border-r border-[var(--hairline)] p-12 overflow-hidden hero rounded-none">
         <div className="relative flex items-center gap-2.5">
-          <Mark className="h-7 w-7 text-[#3b2806]" />
-          <span className="text-lg font-semibold tracking-tight text-[#3b2806]">Pocket Agent</span>
+          <Mark className="h-6 w-6" />
+          <span className="text-[0.95rem] font-semibold tracking-tight">Pocket Agent</span>
         </div>
 
-        <div className="relative max-w-[460px]">
-          <p className="text-[0.7rem] uppercase tracking-[0.18em] text-[#6b4d13]/80 mb-4">
-            Autonomous · Persistent · Yours
-          </p>
-          <h1 className="hero-serif text-[clamp(2.6rem,4.4vw,4rem)] text-[#33240a]">
-            An agent that
-            <br />
-            keeps working
-            <br />
-            after you close
-            <br />
-            the tab.
+        <div className="relative max-w-[440px]">
+          <h1 className="display text-[2.5rem]">
+            An agent that keeps working after you close the tab.
           </h1>
-          <p className="mt-6 text-[0.95rem] leading-relaxed text-[#5b4315]/90 max-w-[380px]">
-            Memory, skills, schedules and real tools — running on a server, driven from
+          <p className="mt-4 text-[0.95rem] leading-relaxed text-[var(--ink-muted)] max-w-[380px]">
+            Memory, skills, schedules and real tools, running on a server and driven from
             any device you own.
           </p>
         </div>
 
-        <div className="relative flex items-center gap-6 text-[0.72rem] text-[#6b4d13]/80">
+        <div className="relative flex items-center gap-4 text-[0.75rem] text-[var(--ink-faint)]">
           <span>Runs on Render</span>
-          <span className="h-1 w-1 rounded-full bg-[#6b4d13]/30" />
+          <span className="h-1 w-1 rounded-full bg-[var(--hairline-strong)]" />
           <span>State in Supabase</span>
-          <span className="h-1 w-1 rounded-full bg-[#6b4d13]/30" />
+          <span className="h-1 w-1 rounded-full bg-[var(--hairline-strong)]" />
           <span>Works on a 2 GB phone</span>
         </div>
       </div>
@@ -63,10 +53,8 @@ export default async function LoginPage({
 
           {setup ? (
             <>
-              <p className="text-[0.68rem] uppercase tracking-[0.18em] text-[var(--ink-faint)] mb-2">
-                First run
-              </p>
-              <h2 className="display text-[2.1rem] mb-2">Set your dashboard password</h2>
+              <p className="text-[0.75rem] font-medium text-[var(--accent)] mb-1">First run</p>
+              <h2 className="display text-[1.6rem] mb-1.5">Set your dashboard password</h2>
               <p className="text-sm text-[var(--ink-muted)] mb-8">
                 Choose a password to protect access to this dashboard. You will use it every
                 time you sign in.
@@ -81,7 +69,7 @@ export default async function LoginPage({
             </>
           ) : (
             <>
-              <h2 className="display text-[2.1rem] mb-2">Welcome back</h2>
+              <h2 className="display text-[1.6rem] mb-1.5">Welcome back</h2>
               <p className="text-sm text-[var(--ink-muted)] mb-8">
                 This instance has a single owner. Enter your password to continue.
               </p>

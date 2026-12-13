@@ -1,5 +1,5 @@
 import { and, desc, eq, sql } from "drizzle-orm";
-import { approvals, getDb, messages, runs, schedules, sessions } from "@pocket/db";
+import { approvals, auditLog, getDb, messages, runs, schedules, sessions } from "@pocket/db";
 import { executeRun, requeueStaleRuns } from "@pocket/core";
 import { buildRegistry } from "@pocket/tools";
 import { CronExpressionParser } from "cron-parser";
@@ -29,67 +29,87 @@ async function claimRun(): Promise<string | null> {
   return list[0]?.id ?? null;
 }
 
+/** A fire more than this late (sleep, downtime) is logged as missed instead of run. */
+const MISSED_AFTER_MS = 60 * 60 * 1000;
+
 async function processSchedules(): Promise<void> {
-  const db = getDb();
-  const due = await db
-    .select()
-    .from(schedules)
-    .where(and(eq(schedules.enabled, true), sql`${schedules.nextRunAt} <= now()`))
-    .limit(3);
+  // One transaction: the row lock (SKIP LOCKED) stops an overlapping cron tick
+  // from firing the same schedule, and the run is created atomically with
+  // advancing next_run_at, so a crash can't fire twice either.
+  await getDb().transaction(async (db) => {
+    const due = await db
+      .select()
+      .from(schedules)
+      .where(and(eq(schedules.enabled, true), sql`${schedules.nextRunAt} <= now()`))
+      .limit(3)
+      .for("update", { skipLocked: true });
 
-  for (const schedule of due) {
-    const [session] = await db
-      .insert(sessions)
-      .values({
-        title: schedule.title,
-        source: "schedule",
-        telegramChatId: schedule.telegramChatId,
-      })
-      .returning({ id: sessions.id });
-
-    await db.insert(messages).values({
-      sessionId: session.id,
-      role: "user",
-      content: schedule.prompt,
-    });
-
-    await db.insert(runs).values({
-      sessionId: session.id,
-      status: "queued",
-      input: schedule.prompt,
-      source: "schedule",
-      checkpoint: {
-        scheduleId: schedule.id,
-        delivery: schedule.delivery,
-        telegramChatId: schedule.telegramChatId,
-      },
-    });
-
-    let next: Date | null = null;
-    const once = schedule.kind === "once";
-    if (!once) {
-      try {
-        next = CronExpressionParser.parse(schedule.cron, {
-          tz: schedule.timezone,
-          currentDate: new Date(),
-        })
-          .next()
-          .toDate();
-      } catch {
-        next = null;
+    for (const schedule of due) {
+      const now = new Date();
+      let next: Date | null = null;
+      const once = schedule.kind === "once";
+      if (!once) {
+        try {
+          next = CronExpressionParser.parse(schedule.cron, {
+            tz: schedule.timezone,
+            currentDate: now,
+          })
+            .next()
+            .toDate();
+        } catch {
+          next = null;
+        }
       }
-    }
 
-    await db
-      .update(schedules)
-      .set({
-        lastRunAt: new Date(),
-        nextRunAt: next,
-        // A one-time reminder fires once and then switches itself off.
-        enabled: once ? false : next ? schedule.enabled : false,
-      })
-      .where(eq(schedules.id, schedule.id));
-  }
+      await db
+        .update(schedules)
+        .set({
+          lastRunAt: now,
+          nextRunAt: next,
+          // A one-time reminder fires once and then switches itself off.
+          enabled: once ? false : next ? schedule.enabled : false,
+        })
+        .where(eq(schedules.id, schedule.id));
+
+      const dueAt = schedule.nextRunAt ?? now;
+      if (now.getTime() - dueAt.getTime() > MISSED_AFTER_MS) {
+        await db.insert(auditLog).values({
+          actor: "scheduler",
+          action: "schedule_missed",
+          target: schedule.id,
+          meta: { title: schedule.title, dueAt: dueAt.toISOString() },
+        });
+        continue;
+      }
+
+      const [session] = await db
+        .insert(sessions)
+        .values({
+          title: schedule.title,
+          source: "schedule",
+          telegramChatId: schedule.telegramChatId,
+        })
+        .returning({ id: sessions.id });
+
+      await db.insert(messages).values({
+        sessionId: session.id,
+        role: "user",
+        content: schedule.prompt,
+      });
+
+      await db.insert(runs).values({
+        sessionId: session.id,
+        status: "queued",
+        input: schedule.prompt,
+        source: "schedule",
+        checkpoint: {
+          scheduleId: schedule.id,
+          delivery: schedule.delivery,
+          telegramChatId: schedule.telegramChatId,
+        },
+      });
+    }
+  });
 }
 
 async function deliver(runId: string): Promise<void> {

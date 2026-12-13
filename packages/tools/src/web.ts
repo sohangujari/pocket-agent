@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { serverEnv } from "@pocket/shared/env";
-import { assertPublicUrl, defineTool, htmlToText, readLimited } from "./helpers.js";
+import { defineTool, safeFetch, htmlToText, readLimited } from "./helpers.js";
 
 type SearchHit = { title: string; url: string; snippet: string };
 
@@ -104,9 +104,7 @@ export const webFetch = defineTool({
   timeoutMs: 30_000,
   label: "Reading a page",
   async run(input) {
-    const target = assertPublicUrl(input.url);
-    const res = await fetch(target, {
-      redirect: "follow",
+    const res = await safeFetch(input.url, {
       headers: {
         "user-agent":
           "Mozilla/5.0 (compatible; PocketAgent/0.1; +https://github.com/) AppleWebKit/537.36",
@@ -122,7 +120,7 @@ export const webFetch = defineTool({
     const text = parsed.text.slice(0, input.max_chars);
 
     return {
-      url: res.url || target.toString(),
+      url: res.url || input.url,
       status: res.status,
       title: parsed.title,
       text,
@@ -143,27 +141,30 @@ export const httpRequest = defineTool({
     body: z.string().max(20_000).optional(),
   }),
   risk: "caution",
+  riskOf: (input) => (input.method === "GET" ? "safe" : "caution"),
   toolsets: ["web"],
   timeoutMs: 30_000,
   label: "Calling an API",
   async run(input) {
-    const target = assertPublicUrl(input.url);
     const allowlist = serverEnv.httpAllowlist;
     if (allowlist.length === 0) {
       throw new Error(
         "No HTTP hosts are allowed. Set HTTP_ALLOWLIST to a comma-separated list of hosts.",
       );
     }
-    const host = target.hostname.toLowerCase();
-    const allowed = allowlist.some((entry) => host === entry || host.endsWith(`.${entry}`));
-    if (!allowed) throw new Error(`Host ${host} is not in HTTP_ALLOWLIST.`);
+    const onAllowlist = (url: URL) => {
+      const host = url.hostname.toLowerCase();
+      if (!allowlist.some((entry) => host === entry || host.endsWith(`.${entry}`))) {
+        throw new Error(`Host ${host} is not in HTTP_ALLOWLIST.`);
+      }
+    };
 
-    const res = await fetch(target, {
+    const res = await safeFetch(input.url, {
       method: input.method,
       headers: input.headers,
       body: input.method === "GET" || input.method === "DELETE" ? undefined : input.body,
       signal: AbortSignal.timeout(25_000),
-    });
+    }, onAllowlist);
     const text = (await readLimited(res, 1_000_000)).slice(0, 12_000);
     return {
       status: res.status,

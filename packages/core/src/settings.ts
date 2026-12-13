@@ -42,6 +42,17 @@ export async function setSetting(key: string, value: unknown): Promise<void> {
     .onConflictDoUpdate({ target: settings.key, set: { value: value as any, updatedAt: new Date() } });
 }
 
+/** Insert only if the key is absent. Returns false if someone else got there first. */
+export async function insertSettingIfAbsent(key: string, value: unknown): Promise<boolean> {
+  const db = getDb();
+  const rows = await db
+    .insert(settings)
+    .values({ key, value: value as never })
+    .onConflictDoNothing({ target: settings.key })
+    .returning({ key: settings.key });
+  return rows.length > 0;
+}
+
 /**
  * The owner's timezone. Saved in Settings → Profile, falling back to the
  * DEFAULT_TIMEZONE env var (Asia/Kolkata by default).

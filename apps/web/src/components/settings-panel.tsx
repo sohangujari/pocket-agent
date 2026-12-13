@@ -394,7 +394,7 @@ export function SettingsPanel({ data }: { data: SettingsData }) {
       {tab === "profile" && (
         <div className="space-y-4">
           <div className="card p-5">
-            <label className="mb-2 block text-[0.7rem] uppercase tracking-[0.12em] text-[var(--ink-faint)]">
+            <label className="mb-2 block text-[0.7rem] text-[var(--ink-faint)] font-medium">
               Your name
             </label>
             <input
@@ -412,7 +412,7 @@ export function SettingsPanel({ data }: { data: SettingsData }) {
           </div>
 
           <div className="card p-5">
-            <label className="mb-2 block text-[0.7rem] uppercase tracking-[0.12em] text-[var(--ink-faint)]">
+            <label className="mb-2 block text-[0.7rem] text-[var(--ink-faint)] font-medium">
               Default timezone
             </label>
             <input
@@ -437,7 +437,7 @@ export function SettingsPanel({ data }: { data: SettingsData }) {
           </div>
 
           <div className="card p-5">
-            <label className="mb-2 block text-[0.7rem] uppercase tracking-[0.12em] text-[var(--ink-faint)]">
+            <label className="mb-2 block text-[0.7rem] text-[var(--ink-faint)] font-medium">
               Agent name
             </label>
             <input
@@ -581,7 +581,7 @@ export function SettingsPanel({ data }: { data: SettingsData }) {
 
               <div className="mt-3 grid gap-2 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1 block text-[0.66rem] uppercase tracking-[0.12em] text-[var(--ink-faint)]">
+                  <label className="mb-1 block text-[0.75rem] text-[var(--ink-faint)] font-medium">
                     Provider
                   </label>
                   <select
@@ -598,7 +598,7 @@ export function SettingsPanel({ data }: { data: SettingsData }) {
                   </select>
                 </div>
                 <div>
-                  <label className="mb-1 block text-[0.66rem] uppercase tracking-[0.12em] text-[var(--ink-faint)]">
+                  <label className="mb-1 block text-[0.75rem] text-[var(--ink-faint)] font-medium">
                     Model
                   </label>
                   <ModelField
@@ -628,7 +628,7 @@ export function SettingsPanel({ data }: { data: SettingsData }) {
           )}
 
           <div className="space-y-2">
-            <p className="text-[0.7rem] uppercase tracking-[0.12em] text-[var(--ink-faint)]">
+            <p className="text-[0.7rem] text-[var(--ink-faint)] font-medium">
               Specialised roles
             </p>
             {models
@@ -717,7 +717,7 @@ export function SettingsPanel({ data }: { data: SettingsData }) {
 
                 <div className="mt-3 grid gap-2 sm:grid-cols-2">
                   <div>
-                    <label className="mb-1 block text-[0.66rem] uppercase tracking-[0.12em] text-[var(--ink-faint)]">
+                    <label className="mb-1 block text-[0.75rem] text-[var(--ink-faint)] font-medium">
                       API key
                     </label>
                     <input
@@ -735,7 +735,7 @@ export function SettingsPanel({ data }: { data: SettingsData }) {
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-[0.66rem] uppercase tracking-[0.12em] text-[var(--ink-faint)]">
+                    <label className="mb-1 block text-[0.75rem] text-[var(--ink-faint)] font-medium">
                       Base URL
                     </label>
                     <input
@@ -841,7 +841,7 @@ export function SettingsPanel({ data }: { data: SettingsData }) {
 
             {createdKey && (
               <div className="mt-4 rounded-[12px] border border-[var(--hairline)] bg-[var(--butter)] p-3">
-                <p className="text-[0.7rem] uppercase tracking-[0.12em] text-[var(--butter-ink)]">
+                <p className="text-[0.7rem] text-[var(--butter-ink)] font-medium">
                   Copy it now — it will not be shown again
                 </p>
                 <div className="mt-2 flex items-center gap-2">

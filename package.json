@@ -15,12 +15,17 @@
     "db:migrate": "npm run migrate -w @pocket/db",
     "db:generate": "npm run generate -w @pocket/db",
     "cli": "npm run dev -w @pocket/cli",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:integration": "node scripts/test-integration.mjs",
+    "lint": "eslint ."
   },
   "engines": {
     "node": ">=20"
   },
   "devDependencies": {
+    "@eslint/eslintrc": "^3.3.7",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^15.5.29",
     "vitest": "^3.2.7"
   }
 }

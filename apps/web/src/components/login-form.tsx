@@ -43,7 +43,7 @@ export function LoginForm({ next }: { next?: string }) {
       <div>
         <label
           htmlFor="password"
-          className="block text-[0.72rem] font-medium uppercase tracking-[0.12em] text-[var(--ink-faint)] mb-2"
+          className="block text-[0.72rem] font-medium text-[var(--ink-faint)] mb-2"
         >
           Password
         </label>

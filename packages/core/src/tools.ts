@@ -19,6 +19,8 @@ export type ToolDefinition<I = any> = {
   schema: ZodType<I>;
   parameters: Record<string, unknown>;
   risk: ToolRisk;
+  /** Optional per-call risk, e.g. GET vs POST. Falls back to `risk`. */
+  riskOf?: (input: I) => ToolRisk;
   toolsets: string[];
   timeoutMs?: number;
   /** Short label shown in the UI while the tool runs. */

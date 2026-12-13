@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { Moon, Sun, Zap } from "lucide-react";
 import { cn } from "@/lib/cn";
 
-export function ThemeControls({ compact = false }: { compact?: boolean }) {
+export function ThemeControls({ compact: _compact = false }: { compact?: boolean }) {
   const [dark, setDark] = useState(false);
   const [lite, setLite] = useState(false);
 

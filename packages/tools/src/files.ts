@@ -1,4 +1,4 @@
-import { and, desc, eq, like } from "drizzle-orm";
+import { desc, eq, like } from "drizzle-orm";
 import { artifacts, getDb } from "@pocket/db";
 import { LIMITS } from "@pocket/shared";
 import { serverEnv } from "@pocket/shared/env";
@@ -44,7 +44,7 @@ export const fileWrite = defineTool({
     content: z.string().max(LIMITS.maxFileBytes),
     mime: z.string().default("text/plain"),
   }),
-  risk: "caution",
+  risk: "safe",
   toolsets: ["files"],
   label: "Writing a file",
   async run(input, ctx) {

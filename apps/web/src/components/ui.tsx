@@ -14,16 +14,16 @@ export function PageHeader({
   actions?: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between mb-7">
+    <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between mb-6">
       <div className="min-w-0">
         {eyebrow && (
-          <p className="text-[0.68rem] uppercase tracking-[0.18em] text-[var(--ink-faint)] mb-2">
+          <p className="text-[0.75rem] font-medium text-[var(--ink-faint)] mb-1">
             {eyebrow}
           </p>
         )}
-        <h1 className="display text-[2rem] sm:text-[2.35rem]">{title}</h1>
+        <h1 className="display text-[1.5rem] sm:text-[1.75rem]">{title}</h1>
         {description && (
-          <p className="mt-2 text-sm text-[var(--ink-muted)] max-w-[62ch] leading-relaxed">
+          <p className="mt-1.5 text-[0.875rem] text-[var(--ink-muted)] max-w-[62ch] leading-relaxed">
             {description}
           </p>
         )}
@@ -37,32 +37,16 @@ export function Stat({
   label,
   value,
   hint,
-  tone = "neutral",
 }: {
   label: string;
   value: React.ReactNode;
   hint?: string;
-  tone?: "neutral" | "butter" | "mint" | "lavender" | "peach";
 }) {
-  const fill =
-    tone === "butter"
-      ? "var(--butter)"
-      : tone === "mint"
-        ? "var(--mint)"
-        : tone === "lavender"
-          ? "var(--lavender)"
-          : tone === "peach"
-            ? "var(--peach)"
-            : "var(--surface)";
-
   return (
-    <div
-      className="rounded-[var(--r-lg)] border p-4 sm:p-5"
-      style={{ background: fill, borderColor: "var(--hairline)" }}
-    >
-      <p className="text-[0.7rem] uppercase tracking-[0.12em] text-[var(--ink-muted)]">{label}</p>
-      <p className="mt-2 text-[1.65rem] leading-none font-medium tracking-tight">{value}</p>
-      {hint && <p className="mt-2 text-[0.72rem] text-[var(--ink-muted)]">{hint}</p>}
+    <div className="card p-4">
+      <p className="text-[0.75rem] font-medium text-[var(--ink-muted)]">{label}</p>
+      <p className="mt-1.5 text-[1.5rem] leading-none font-semibold tracking-tight tabular-nums">{value}</p>
+      {hint && <p className="mt-1.5 text-[0.72rem] text-[var(--ink-faint)]">{hint}</p>}
     </div>
   );
 }
@@ -88,13 +72,13 @@ export function EmptyState({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="card-flat flex flex-col items-center justify-center text-center px-6 py-14">
+    <div className="card-flat flex flex-col items-center justify-center text-center px-6 py-12 border-dashed">
       {icon && (
-        <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-2xl bg-[var(--surface-3)] text-[var(--ink-muted)]">
+        <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-[var(--r-md)] border border-[var(--hairline)] bg-[var(--surface-2)] text-[var(--ink-muted)]">
           {icon}
         </div>
       )}
-      <p className="text-[0.95rem] font-medium">{title}</p>
+      <p className="text-[0.9rem] font-semibold">{title}</p>
       {description && (
         <p className="mt-1.5 max-w-[42ch] text-[0.82rem] leading-relaxed text-[var(--ink-muted)]">
           {description}
@@ -116,7 +100,7 @@ export function SectionTitle({
 }) {
   return (
     <div className="flex items-center justify-between mb-3">
-      <h2 className="text-[0.82rem] font-semibold uppercase tracking-[0.12em] text-[var(--ink-muted)]">
+      <h2 className="text-[0.875rem] font-semibold text-[var(--ink)]">
         {title}
       </h2>
       {action && href && (

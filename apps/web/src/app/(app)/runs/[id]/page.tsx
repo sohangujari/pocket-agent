@@ -120,21 +120,21 @@ export default async function RunTracePage({ params }: { params: Promise<{ id: s
 
       <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
         <div className="card-flat px-4 py-3">
-          <p className="text-[0.66rem] uppercase tracking-[0.12em] text-[var(--ink-muted)]">Steps</p>
+          <p className="text-[0.75rem] text-[var(--ink-muted)] font-medium">Steps</p>
           <p className="mt-1 text-[1.3rem] leading-none font-medium">
             {run.step}/{run.maxSteps}
           </p>
         </div>
         <div className="card-flat px-4 py-3">
-          <p className="text-[0.66rem] uppercase tracking-[0.12em] text-[var(--ink-muted)]">Tokens</p>
+          <p className="text-[0.75rem] text-[var(--ink-muted)] font-medium">Tokens</p>
           <p className="mt-1 text-[1.3rem] leading-none font-medium">{num(run.tokensUsed)}</p>
         </div>
         <div className="card-flat px-4 py-3">
-          <p className="text-[0.66rem] uppercase tracking-[0.12em] text-[var(--ink-muted)]">Cost</p>
+          <p className="text-[0.75rem] text-[var(--ink-muted)] font-medium">Cost</p>
           <p className="mt-1 text-[1.3rem] leading-none font-medium">{money(run.costUsd)}</p>
         </div>
         <div className="card-flat px-4 py-3">
-          <p className="text-[0.66rem] uppercase tracking-[0.12em] text-[var(--ink-muted)]">Started</p>
+          <p className="text-[0.75rem] text-[var(--ink-muted)] font-medium">Started</p>
           <p className="mt-1 text-[0.8rem] font-medium">{fmtDate(run.startedAt ?? run.createdAt)}</p>
         </div>
       </div>
@@ -147,7 +147,7 @@ export default async function RunTracePage({ params }: { params: Promise<{ id: s
 
       {text && (
         <div className="card mb-5 p-5">
-          <p className="mb-2 text-[0.68rem] uppercase tracking-[0.14em] text-[var(--ink-muted)]">
+          <p className="mb-2 text-[0.75rem] text-[var(--ink-muted)] font-medium">
             Assistant output
           </p>
           <Markdown text={text} />
@@ -155,7 +155,7 @@ export default async function RunTracePage({ params }: { params: Promise<{ id: s
       )}
 
       <div className="card p-4 sm:p-5">
-        <p className="mb-3 text-[0.68rem] uppercase tracking-[0.14em] text-[var(--ink-muted)]">
+        <p className="mb-3 text-[0.75rem] text-[var(--ink-muted)] font-medium">
           Timeline
         </p>
         <ol className="space-y-2">

@@ -191,7 +191,7 @@ export function MemoryBoard({ memories }: { memories: MemoryItem[] }) {
 
       <div>
         <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-[0.82rem] font-semibold uppercase tracking-[0.12em] text-[var(--ink-muted)]">
+          <h2 className="text-[0.82rem] font-semibold text-[var(--ink-muted)]">
             Pending review
           </h2>
           <span className="chip chip-butter">{pending.length}</span>
@@ -270,7 +270,7 @@ export function MemoryBoard({ memories }: { memories: MemoryItem[] }) {
 
       <div>
         <div className="mb-3 flex items-center justify-between gap-3">
-          <h2 className="text-[0.82rem] font-semibold uppercase tracking-[0.12em] text-[var(--ink-muted)]">
+          <h2 className="text-[0.82rem] font-semibold text-[var(--ink-muted)]">
             Active memory
           </h2>
           <div className="relative w-full max-w-[260px]">

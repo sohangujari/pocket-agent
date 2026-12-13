@@ -26,6 +26,8 @@ services:
         sync: false
       - key: CRON_SECRET
         sync: false
+      - key: SETUP_TOKEN
+        sync: false
       - key: DEFAULT_TIMEZONE
         value: Asia/Kolkata
       - key: AGENT_NAME
@@ -37,7 +39,7 @@ services:
       - key: LEARNING_ENABLED
         value: "true"
       - key: APPROVAL_MODE
-        value: dangerous
+        value: writes
       - key: EXEC_BACKEND
         value: disabled
       - key: SEARCH_PROVIDER

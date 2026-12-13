@@ -30,6 +30,9 @@ export const serverEnv = {
   get ownerPassword() {
     return read("OWNER_PASSWORD");
   },
+  get setupToken() {
+    return read("SETUP_TOKEN");
+  },
   get cronSecret() {
     return read("CRON_SECRET");
   },
@@ -49,7 +52,7 @@ export const serverEnv = {
     return (read("LEARNING_ENABLED") ?? "true") !== "false";
   },
   get approvalMode() {
-    return (read("APPROVAL_MODE") ?? "dangerous") as "dangerous" | "writes" | "never";
+    return (read("APPROVAL_MODE") ?? "writes") as "dangerous" | "writes" | "never";
   },
   get defaultTimezone() {
     return read("DEFAULT_TIMEZONE") ?? "Asia/Kolkata";
@@ -179,6 +182,7 @@ const envSchema = z
       .min(16, "AUTH_SECRET must be at least 16 characters"),
     MASTER_KEY: z.string().min(16, "MASTER_KEY must be at least 16 characters").optional(),
     CRON_SECRET: z.string().min(8, "CRON_SECRET should be at least 8 characters").optional(),
+    SETUP_TOKEN: z.string().min(16, "SETUP_TOKEN should be at least 16 characters").optional(),
     APP_URL: httpUrl("APP_URL"),
     DEFAULT_TIMEZONE: z
       .string()
@@ -254,6 +258,9 @@ export function validateEnv(): { env: ValidatedEnv; warnings: string[] } {
   }
   if (env.NODE_ENV === "production" && !env.CRON_SECRET) {
     warnings.push("CRON_SECRET is not set; /api/cron/tick is unauthenticated.");
+  }
+  if (env.NODE_ENV === "production" && !env.SETUP_TOKEN && !process.env.OWNER_PASSWORD) {
+    warnings.push("SETUP_TOKEN is not set; first-run setup is locked until you add it.");
   }
   return { env, warnings };
 }
