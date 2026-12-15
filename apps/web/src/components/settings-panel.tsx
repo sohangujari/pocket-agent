@@ -134,6 +134,9 @@ export function SettingsPanel({ data }: { data: SettingsData }) {
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [passwordNotice, setPasswordNotice] = useState<string | null>(null);
+  const [testResults, setTestResults] = useState<
+    Record<string, { ok: boolean; message: string }>
+  >({});
 
   function flash(message: string) {
     setNotice(message);
@@ -143,6 +146,15 @@ export function SettingsPanel({ data }: { data: SettingsData }) {
 
   function patchModel(role: string, patch: Partial<SettingsData["models"][number]>) {
     setModels((prev) => prev.map((m) => (m.role === role ? { ...m, ...patch } : m)));
+  }
+
+  function clearTestResult(provider: string) {
+    setTestResults((prev) => {
+      if (!(provider in prev)) return prev;
+      const next = { ...prev };
+      delete next[provider];
+      return next;
+    });
   }
 
   function changeRoleProvider(role: string, provider: string) {
@@ -246,6 +258,68 @@ export function SettingsPanel({ data }: { data: SettingsData }) {
         );
         router.refresh();
       }
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function testProvider(provider: string) {
+    setBusy(`test-${provider}`);
+    setError(null);
+    setTestResults((prev) => {
+      const next = { ...prev };
+      delete next[provider];
+      return next;
+    });
+    try {
+      const state = providerState[provider];
+      const res = await fetch("/api/providers/test", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          provider,
+          apiKey: state.key || undefined,
+          baseUrl: state.baseUrl || undefined,
+        }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setTestResults((prev) => ({
+          ...prev,
+          [provider]: { ok: false, message: json.error ?? "Could not test the connection." },
+        }));
+        return;
+      }
+      const result = json as {
+        ok?: boolean;
+        latencyMs?: number;
+        method?: string;
+        model?: string;
+        modelCount?: number;
+        error?: string;
+      };
+      if (result.ok) {
+        const detail =
+          result.method === "models"
+            ? `${result.modelCount ?? 0} model${result.modelCount === 1 ? "" : "s"} available`
+            : result.model
+              ? `replied using ${result.model}`
+              : "connected";
+        setTestResults((prev) => ({
+          ...prev,
+          [provider]: { ok: true, message: `Connected in ${result.latencyMs ?? 0} ms · ${detail}` },
+        }));
+      } else {
+        setTestResults((prev) => ({
+          ...prev,
+          [provider]: { ok: false, message: result.error ?? "Connection failed." },
+        }));
+      }
+    } catch {
+      setTestResults((prev) => ({
+        ...prev,
+        [provider]: { ok: false, message: "Network error while testing the connection." },
+      }));
     } finally {
       setBusy(null);
     }
@@ -723,12 +797,13 @@ export function SettingsPanel({ data }: { data: SettingsData }) {
                     <input
                       type="password"
                       value={state.key}
-                      onChange={(e) =>
+                      onChange={(e) => {
                         setProviderState((prev) => ({
                           ...prev,
                           [provider.provider]: { ...prev[provider.provider], key: e.target.value },
-                        }))
-                      }
+                        }));
+                        clearTestResult(provider.provider);
+                      }}
                       placeholder={provider.hasKey ? "•••••••• (leave blank to keep)" : "paste key"}
                       className="input font-mono text-[0.78rem]"
                       autoComplete="off"
@@ -740,12 +815,13 @@ export function SettingsPanel({ data }: { data: SettingsData }) {
                     </label>
                     <input
                       value={state.baseUrl}
-                      onChange={(e) =>
+                      onChange={(e) => {
                         setProviderState((prev) => ({
                           ...prev,
                           [provider.provider]: { ...prev[provider.provider], baseUrl: e.target.value },
-                        }))
-                      }
+                        }));
+                        clearTestResult(provider.provider);
+                      }}
                       className="input font-mono text-[0.78rem]"
                       placeholder="https://…/v1"
                     />
@@ -782,6 +858,19 @@ export function SettingsPanel({ data }: { data: SettingsData }) {
                     ) : null}
                     Save
                   </button>
+                  <button
+                    onClick={() => testProvider(provider.provider)}
+                    disabled={busy === `test-${provider.provider}`}
+                    className="btn btn-sm"
+                    title="Test connection"
+                  >
+                    {busy === `test-${provider.provider}` ? (
+                      <LoaderCircle className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <Plug className="h-3.5 w-3.5" />
+                    )}
+                    Test connection
+                  </button>
                   {(provider.hasKey || provider.envKey) && (
                     <button
                       onClick={() => makePrimary(provider.provider)}
@@ -809,6 +898,20 @@ export function SettingsPanel({ data }: { data: SettingsData }) {
                     </button>
                   )}
                 </div>
+
+                {testResults[provider.provider] && (
+                  <p
+                    className={cn(
+                      "mt-2 text-[0.74rem]",
+                      testResults[provider.provider].ok
+                        ? "text-[var(--ok)]"
+                        : "text-[var(--danger)]",
+                    )}
+                    role="status"
+                  >
+                    {testResults[provider.provider].message}
+                  </p>
+                )}
               </div>
             );
           })}

@@ -247,8 +247,7 @@ packages/
 supabase/
   migrations/ SQL schema, indexes, RLS, keepalive helpers
 docs/
-  PRD.md      product spec and requirements
-  PLAN.md     phased build plan and exit tests
+  PRD.md      product spec, how it works, phased roadmap
   DEPLOY.md   step-by-step deployment
 ```
 

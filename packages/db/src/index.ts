@@ -39,5 +39,25 @@ export async function closeDb() {
   }
 }
 
+export type MigrationStatus = {
+  latest: string | null;
+  appliedCount: number;
+  latestAppliedAt: string | null;
+};
+
+/** The most recent migration recorded by `npm run db:migrate` in this database. */
+export async function getMigrationStatus(): Promise<MigrationStatus> {
+  const sql = getSql();
+  const rows = await sql<{ name: string; applied_at: Date | string }[]>`
+    select name, applied_at from _pocket_migrations order by name desc
+  `;
+  const latest = rows[0];
+  return {
+    latest: latest?.name ?? null,
+    appliedCount: rows.length,
+    latestAppliedAt: latest ? new Date(latest.applied_at).toISOString() : null,
+  };
+}
+
 export { schema };
 export * from "./schema.js";

@@ -97,7 +97,7 @@ The database copy is always kept, so Storage is a convenience, not a dependency.
    `OWNER_PASSWORD` is intentionally **not** in the blueprint. Leave it unset and set the dashboard password on first visit. If you'd rather control it from the environment, add it as an env var; it takes precedence only when no database password exists.
 
 4. **Create Web Service**. The first build takes a few minutes (`npm ci` + `next build` on a small instance).
-5. When the deploy is live, open the URL. You should see **Set your dashboard password**.
+5. When the deploy is live, open the URL. You should see **Set your dashboard password**. `GET /api/health` should report `db: "up"` and the latest applied migration in `migration` (for example `0004_login_rate_limit.sql`).
 
 ### Manual web service
 
@@ -109,7 +109,7 @@ If you prefer not to use the blueprint:
 - **Health check path**: `/api/health`
 - **Plan**: Free
 - **Env vars**: as above, plus
-  - `NODE_VERSION=22.11.0`
+  - `NODE_VERSION=22.12.0`
   - `NODE_OPTIONS=--max-old-space-size=460`
   - `NEXT_TELEMETRY_DISABLED=1`
 
