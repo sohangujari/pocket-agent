@@ -110,7 +110,7 @@ If you prefer not to use the blueprint:
 - **Plan**: Free
 - **Env vars**: as above, plus
   - `NODE_VERSION=22.12.0`
-  - `NODE_OPTIONS=--max-old-space-size=460`
+  - `NODE_OPTIONS="--max-old-space-size=460 --experimental-require-module"`
   - `NEXT_TELEMETRY_DISABLED=1`
 
 Migrations: run them from your machine once (step 1), or temporarily set the start command to `npm run db:migrate && npm run start`. Keeping migrations out of the start command makes cold starts faster.

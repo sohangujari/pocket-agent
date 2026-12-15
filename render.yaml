@@ -13,7 +13,7 @@ services:
         # >=22.12 enables require(esm) by default, which Tailwind v4 needs at build time.
         value: 22.12.0
       - key: NODE_OPTIONS
-        value: --max-old-space-size=460
+        value: "--max-old-space-size=460 --experimental-require-module"
       - key: NEXT_TELEMETRY_DISABLED
         value: "1"
       # Set these in the Render dashboard. `sync: false` keeps them out of git.

@@ -2,6 +2,10 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  // Render's free build runs in 512 MB. CI runs lint and typecheck as separate
+  // steps, so don't repeat that memory-heavy work inside `next build`.
+  eslint: { ignoreDuringBuilds: true },
+  typescript: { ignoreBuildErrors: true },
   transpilePackages: ["@pocket/core", "@pocket/db", "@pocket/tools", "@pocket/shared"],
   serverExternalPackages: ["postgres"],
   experimental: {
